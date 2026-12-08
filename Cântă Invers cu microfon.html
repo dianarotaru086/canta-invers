@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cântă Invers</title>
+<meta name="claude:search" content="Joc în română pentru provocarea reverse audio (reverse singing) de pe TikTok. Înregistrezi o replică, o asculți invers, o imiți, apoi inversezi imitația ca să vezi cât seamănă. Patru pași mari, forme de undă, redare încetinită și în buclă.">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Plan: 4 piese de bandă, una sub alta; titlul se oglindește. */
+:root{--bg:#eef0fb;--card:#fff;--ink:#191640;--mut:#5b587c;--pink:#c81e6a;--onpink:#fff;--teal:#0b7c78;--line:#d3d5ee;--disp:'Unbounded',system-ui,sans-serif;--body:'Figtree',system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121029;--card:#1d1a3d;--ink:#f1efff;--mut:#aca9d1;--pink:#ff5fa2;--onpink:#23061a;--teal:#4fd6cd;--line:#35315f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121029;--card:#1d1a3d;--ink:#f1efff;--mut:#aca9d1;--pink:#ff5fa2;--onpink:#23061a;--teal:#4fd6cd;--line:#35315f;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--body)}
+main{max-width:520px;margin:0 auto;padding:20px 16px 40px;display:flex;flex-direction:column;gap:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+h1{font:800 clamp(30px,10vw,46px)/1.05 var(--disp);margin:0}
+h1 span{display:block;color:var(--pink);transform:scaleX(-1);animation:flip .9s ease-out}
+@keyframes flip{from{transform:scaleX(1)}to{transform:scaleX(-1)}}
+header p{margin:10px 0 0;color:var(--mut)}
+</style>
+<header>
+  <h1>Cântă<span>invers</span></h1>
+  <p>Merge cel mai bine în doi. Jucătorul A spune ceva, jucătorul B îl imită pe dos.</p>
+</header>
+
+<style>
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
+section.off{opacity:.55}
+h2{font:600 17px/1.3 var(--disp);margin:0}
+section p{margin:0;color:var(--mut)}
+canvas{width:100%;height:56px;display:block}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{flex:1 1 140px;min-height:48px;border:2px solid var(--ink);border-radius:12px;background:transparent;color:var(--ink);font:700 15px var(--body);display:flex;align-items:center;justify-content:center;text-align:center;padding:8px 12px;cursor:pointer}
+.btn.main{background:var(--pink);border-color:var(--pink);color:var(--onpink)}
+.btn:disabled{cursor:default;opacity:.5}
+.btn:focus-visible,.btn:focus-within{outline:3px solid var(--teal);outline-offset:2px}
+.btn input{position:absolute;opacity:0;width:1px;height:1px}
+.msg{font-weight:600;color:var(--teal)!important;min-height:1.4em}
+.opts{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+select{font:600 15px var(--body);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px}
+</style>
+
+<section id="s1">
+  <h2>1. A înregistrează</h2>
+  <p>B nu are voie să audă. Spune sau cântă ceva scurt, 2–5 secunde.</p>
+  <div class="row">
+    <button class="btn main mic" id="mic1" data-who="a">🎙 Înregistrează</button>
+  </div>
+  <p class="msg" id="msg1" role="status"></p>
+  <canvas id="w1"></canvas>
+  <div class="row"><button class="btn" id="check" disabled>▶ Verifică înregistrarea</button></div>
+</section>
+
+<section id="s2" class="off">
+  <h2>2. B ascultă invers</h2>
+  <p>Ascultă de câte ori vrei și învață sunetele ciudate pe bucăți.</p>
+  <canvas id="w2"></canvas>
+  <div class="opts">
+    <label>Viteză <select id="speed"><option value="1">normală</option><option value="0.75">mai încet</option><option value="0.5">foarte încet</option></select></label>
+    <label><input type="checkbox" id="loop"> în buclă</label>
+  </div>
+  <div class="row">
+    <button class="btn main" id="rev" disabled>◀ Ascultă invers</button>
+    <button class="btn stop">■ Stop</button>
+  </div>
+</section>
+
+<section id="s3" class="off">
+  <h2>3. B imită ce a auzit</h2>
+  <p>Repetă exact sunetele, cu același ritm și aceeași melodie.</p>
+  <div class="row">
+    <button class="btn main mic" id="mic2" data-who="b" disabled>🎙 Înregistrează</button>
+  </div>
+  <p class="msg" id="msg3" role="status"></p>
+  <canvas id="w3"></canvas>
+</section>
+
+<section id="s4" class="off">
+  <h2>4. Dezvăluirea</h2>
+  <p>Imitația lui B, întoarsă la loc. B ghicește ce a spus A, apoi comparați.</p>
+  <canvas id="w4"></canvas>
+  <div class="row">
+    <button class="btn main" id="result" disabled>▶ Ascultă rezultatul</button>
+    <button class="btn" id="orig" disabled>▶ Originalul</button>
+  </div>
+  <div class="row"><button class="btn" id="again">↺ Rundă nouă</button></div>
+</section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const player=new Audio();
+let clips={}, playing=null, ctx;
+
+function prepare(data, rate){
+  let peak=0; for(const v of data) peak=Math.max(peak,Math.abs(v));
+  if(peak<0.01) throw new Error('silent');
+  const th=peak*0.04, pad=Math.round(rate*0.12);
+  let s=0,e=data.length-1;
+  while(s<e && Math.abs(data[s])<th) s++;
+  while(e>s && Math.abs(data[e])<th) e--;
+  const cut=data.slice(Math.max(0,s-pad), Math.min(data.length,e+pad));
+  for(let i=0;i<cut.length;i++) cut[i]*=0.95/peak;
+  return cut;
+}
+function wav(d, rate){
+  const v=new DataView(new ArrayBuffer(44+d.length*2));
+  const str=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+  str(0,'RIFF'); v.setUint32(4,36+d.length*2,true); str(8,'WAVEfmt ');
+  v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+  v.setUint32(24,rate,true); v.setUint32(28,rate*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true);
+  str(36,'data'); v.setUint32(40,d.length*2,true);
+  d.forEach((x,i)=>v.setInt16(44+i*2, Math.max(-1,Math.min(1,x))*32767, true));
+  return URL.createObjectURL(new Blob([v],{type:'audio/wav'}));
+}
+function clip(d, rate){ return {d, url:wav(d,rate)}; }
+
+function draw(id, c, progress=0){
+  const cv=$(id), r=devicePixelRatio||1, w=cv.clientWidth, h=cv.clientHeight;
+  cv.width=w*r; cv.height=h*r;
+  const g=cv.getContext('2d'); g.scale(r,r);
+  const css=getComputedStyle(document.documentElement), n=Math.floor(w/5), step=c?Math.floor(c.d.length/n):0;
+  for(let i=0;i<n;i++){
+    let m=0; if(c) for(let j=i*step;j<(i+1)*step;j+=8) m=Math.max(m,Math.abs(c.d[j]));
+    const bh=Math.max(3,m*h);
+    g.fillStyle=css.getPropertyValue(!c?'--line':i/n<progress?'--pink':'--teal');
+    g.fillRect(i*5,(h-bh)/2,3,bh);
+  }
+}
+const waves={w1:'a', w2:'aRev', w3:'b', w4:'bRev'};
+const redraw=()=>Object.entries(waves).forEach(([id,k])=>draw(id,clips[k]));
+
+function sync(){
+  const a=!!clips.a, b=!!clips.b;
+  $('check').disabled=$('rev').disabled=$('orig').disabled=!a;
+  $('orig').disabled=!b;
+  $('result').disabled=!b;
+  $('mic2').disabled=!a;
+  $('s2').classList.toggle('off',!a); $('s3').classList.toggle('off',!a); $('s4').classList.toggle('off',!b);
+  redraw();
+}
+
+async function load(f, who){
+  const msg=$(who==='a'?'msg1':'msg3');
+  stop(); msg.textContent='Scot sunetul…';
+  try{
+    ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+    const bytes=await f.arrayBuffer();
+    const buf=await new Promise((ok,no)=>ctx.decodeAudioData(bytes,ok,no));
+    if(buf.duration>45){ msg.textContent='E prea lung. Încearcă sub 45 de secunde.'; return; }
+    const mono=new Float32Array(buf.length);
+    for(let c=0;c<buf.numberOfChannels;c++) buf.getChannelData(c).forEach((v,i)=>mono[i]+=v/buf.numberOfChannels);
+    const d=prepare(mono, buf.sampleRate);
+    clips[who]=clip(d, buf.sampleRate);
+    clips[who+'Rev']=clip(d.slice().reverse(), buf.sampleRate);
+    if(who==='a'){ delete clips.b; delete clips.bRev; $('msg3').textContent=''; }
+    msg.textContent = who==='a' ? 'Gata. Dă telefonul lui B, la pasul 2.' : 'Gata. Mergeți la pasul 4.';
+    sync();
+  }catch(err){
+    msg.textContent = err.message==='silent' ? 'Nu se aude nimic. Mai încearcă, mai aproape de telefon.'
+      : 'Nu pot citi înregistrarea. Mai încearcă.';
+  }
+}
+let rec=null;
+async function toggle(btn){
+  if(rec){ if(rec.btn===btn) rec.mr.stop(); return; }
+  const who=btn.dataset.who, msg=$(who==='a'?'msg1':'msg3');
+  stop();
+  rec={btn};
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    const mr=new MediaRecorder(stream), parts=[];
+    mr.ondataavailable=e=>parts.push(e.data);
+    mr.onstop=()=>{
+      clearTimeout(rec.timer); stream.getTracks().forEach(t=>t.stop()); rec=null;
+      btn.textContent='🎙 Înregistrează din nou';
+      load(new Blob(parts,{type:mr.mimeType}), who);
+    };
+    mr.start();
+    rec={btn, mr, timer:setTimeout(()=>mr.stop(),20000)};
+    btn.textContent='■ Gata'; msg.textContent='Înregistrez… apasă „Gata” când termini.';
+  }catch(err){ rec=null; msg.textContent='Nu am acces la microfon. Permite-l din setările browserului.'; }
+}
+document.querySelectorAll('.mic').forEach(b=>b.addEventListener('click',()=>toggle(b)));
+
+function stop(){ player.pause(); playing=null; redraw(); }
+function play(key, wave, slow){
+  stop();
+  player.src=clips[key].url;
+  player.loop=slow && $('loop').checked;
+  player.preservesPitch=true;
+  player.defaultPlaybackRate=player.playbackRate=slow?+$('speed').value:1;
+  playing={key,wave,slow};
+  player.play().then(tick).catch(()=>{ $('msg1').textContent='Redarea nu a pornit. Apasă din nou.'; });
+}
+function tick(){
+  if(!playing) return;
+  if(player.ended){ draw(playing.wave,clips[waves[playing.wave]]); return; }
+  const same=waves[playing.wave]===playing.key;
+  if(same) draw(playing.wave,clips[playing.key],player.currentTime/player.duration);
+  if(!player.paused) requestAnimationFrame(tick);
+}
+$('check').onclick=()=>play('a','w1');
+$('rev').onclick=()=>play('aRev','w2',true);
+$('result').onclick=()=>play('bRev','w4');
+$('orig').onclick=()=>play('a','w1');
+$('speed').onchange=()=>{ if(playing&&playing.slow) player.defaultPlaybackRate=player.playbackRate=+$('speed').value; };
+$('loop').onchange=()=>{ if(playing&&playing.slow) player.loop=$('loop').checked; };
+document.querySelector('.stop').onclick=stop;
+$('again').onclick=()=>{ stop(); clips={}; $('msg1').textContent=$('msg3').textContent=''; sync(); scrollTo({top:0,behavior:'smooth'}); };
+addEventListener('resize',redraw);
+sync();
+</script>
+</body>
+</html>
